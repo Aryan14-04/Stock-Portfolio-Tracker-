@@ -1,0 +1,61 @@
+stock_prices = {
+    "AAPL": 180,
+    "TSLA": 250,
+    "GOOGL": 2800,
+    "AMZN": 130,
+    "MSFT": 350
+}
+
+user_portfolio = {}
+
+print("Enter your stocks (type 'done' when finished):")
+while True:
+    stock_name = input("Stock symbol (e.g., AAPL): ").upper()
+    if stock_name == "DONE":
+        break
+    if stock_name not in stock_prices:
+        print("Stock not recognized. Try again.")
+        continue
+    try:
+        quantity = int(input(f"Quantity of {stock_name}: "))
+    except ValueError:
+        print("Please enter a valid number.")
+        continue
+    user_portfolio[stock_name] = user_portfolio.get(stock_name, 0) + quantity
+
+total_investment = 0
+print("\n--- Investment Summary ---")
+for stock, quantity in user_portfolio.items():
+    price = stock_prices[stock]
+    investment = price * quantity
+    total_investment += investment
+    print(f"{stock}: {quantity} shares x ${price} = ${investment}")
+
+print(f"\nTotal Investment: ${total_investment}")
+
+save = input("\nWould you like to save this to a file? (yes/no): ").lower()
+if save == "yes":
+    file_type = input("Choose file type: txt or csv: ").lower()
+    filename = "investment_summary." + file_type
+
+    if file_type == "txt":
+        with open(filename, "w") as f:
+            f.write("--- Investment Summary ---\n")
+            for stock, quantity in user_portfolio.items():
+                price = stock_prices[stock]
+                investment = price * quantity
+                f.write(f"{stock}: {quantity} shares x ${price} = ${investment}\n")
+            f.write(f"\nTotal Investment: ${total_investment}")
+    elif file_type == "csv":
+        import csv
+        with open(filename, "w", newline='') as f:
+            writer = csv.writer(f)
+            writer.writerow(["Stock", "Quantity", "Price", "Investment"])
+            for stock, quantity in user_portfolio.items():
+                price = stock_prices[stock]
+                investment = price * quantity
+                writer.writerow([stock, quantity, price, investment])
+            writer.writerow(["Total", "", "", total_investment])
+    else:
+        print("Invalid file type. Skipping file save.")
+    print(f"Saved to {filename}")
